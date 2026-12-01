@@ -1,0 +1,11 @@
+# dbt
+target/
+dbt_packages/
+logs/
+# environnement Python
+.venv/
+__pycache__/
+# secrets : jamais dans le dépôt
+profiles.yml
+.env
+*.token

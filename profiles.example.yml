@@ -1,0 +1,21 @@
+# Modèle de ~/.dbt/profiles.yml : à copier dans votre dossier utilisateur, JAMAIS dans le dépôt.
+# Le jeton est lu dans la variable d'environnement DATABRICKS_TOKEN (secret).
+eurobench:
+  target: dev
+  outputs:
+    dev:
+      type: databricks
+      host: <hôte du workspace, ex. dbc-xxxx.cloud.databricks.com>
+      http_path: <chemin HTTP de l'entrepôt SQL>
+      token: "{{ env_var('DATABRICKS_TOKEN') }}"
+      catalog: eurobench
+      schema: dev
+      threads: 4
+    prod:
+      type: databricks
+      host: <hôte du workspace>
+      http_path: <chemin HTTP de l'entrepôt SQL>
+      token: "{{ env_var('DATABRICKS_TOKEN') }}"
+      catalog: eurobench
+      schema: prod
+      threads: 4
