@@ -1,0 +1,159 @@
+version: 2
+
+# Classification par colonne : sprint 3 (confidentialité · criticité), reprise de EBA_Modele_physique.
+
+models:
+  - name: silver_analyste
+    description: "DP5 · Analystes d'EuroBench (24). Données personnelles : coordonnées masquées sauf pour le data steward (sprint 3)."
+    columns:
+      - name: analyste_id
+        description: "Identifiant de l'analyste (pseudonyme, ex. AN001)."
+        config: {meta: {confidentialite: Confidentiel, criticite: Critique}}
+        data_tests: [not_null, unique]
+      - name: nom
+        description: "Nom de famille."
+        config: {meta: {confidentialite: Sensible, criticite: Non critique}}
+      - name: prenom
+        description: "Prénom."
+        config: {meta: {confidentialite: Sensible, criticite: Non critique}}
+      - name: courriel
+        description: "Adresse électronique professionnelle."
+        config: {meta: {confidentialite: Sensible, criticite: Non critique}}
+      - name: telephone
+        description: "Téléphone mobile."
+        config: {meta: {confidentialite: Sensible, criticite: Non critique}}
+      - name: equipe
+        description: "Pôle géographique."
+        config: {meta: {confidentialite: Confidentiel, criticite: Non critique}}
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["France-Benelux", "Allemagne-Autriche", "Europe du Sud", "Europe du Nord, centrale et orientale"]
+      - name: date_embauche
+        description: "Date d'entrée chez EuroBench."
+        config: {meta: {confidentialite: Sensible, criticite: Non critique}}
+      - name: niveau
+        description: "analyste ou senior : détermine les droits (sprint 3)."
+        config: {meta: {confidentialite: Confidentiel, criticite: Critique}}
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["analyste", "senior"]
+
+  - name: silver_note_interne
+    description: "DP5 · Notes internes avec leur période de validité (historique métier, IND-08, R5). Secret avant publication_date, Confidentiel ensuite."
+    columns:
+      - name: note_id
+        description: "Identifiant de la revue (ex. OP00001)."
+        config: {meta: {confidentialite: Confidentiel, criticite: Critique}}
+        data_tests: [not_null, unique]
+      - name: etablissement_id
+        description: "LEI de la banque notée (ISO 17442)."
+        config: {meta: {confidentialite: Public, criticite: Critique}}
+        data_tests: [not_null]
+      - name: analyste_id
+        description: "Analyste auteur de la revue."
+        config: {meta: {confidentialite: Confidentiel, criticite: Critique}}
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('silver_analyste')
+                field: analyste_id
+      - name: date_revue
+        description: "Date de décision de la note (review_date)."
+        config: {meta: {confidentialite: Confidentiel, criticite: Critique}}
+        data_tests: [not_null]
+      - name: publication_date
+        description: "Date de communication aux abonnés Premium. Avant cette date, la note est Secrète."
+        config: {meta: {confidentialite: Confidentiel, criticite: Critique}}
+        data_tests: [not_null]
+      - name: note_interne
+        description: "Note sur l'échelle à 17 crans (AAA à CCC)."
+        config: {meta: {confidentialite: "Secret avant publication, puis Confidentiel", criticite: Critique}}
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["AAA", "AA+", "AA", "AA-", "A+", "A", "A-", "BBB+", "BBB", "BBB-", "BB+", "BB", "BB-", "B+", "B", "B-", "CCC"]
+      - name: perspective
+        description: "Perspective : positive, stable ou negative."
+        config: {meta: {confidentialite: "Secret avant publication, puis Confidentiel", criticite: Critique}}
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["positive", "stable", "negative"]
+      - name: texte_avis
+        description: "Commentaire de l'analyste."
+        config: {meta: {confidentialite: "Secret avant publication, puis Confidentiel", criticite: Non critique}}
+      - name: valide_du
+        description: "Début de validité de la note (inclus) : date de décision."
+        config: {meta: {confidentialite: Confidentiel, criticite: Critique}}
+        data_tests: [not_null]
+      - name: valide_au
+        description: "Fin de validité (exclue) : date de la décision suivante pour la même banque ; vide si la note est en cours."
+        config: {meta: {confidentialite: Confidentiel, criticite: Critique}}
+      - name: niveau_courant
+        description: "Classification de la ligne à ce jour : Secret avant publication_date, Confidentiel ensuite."
+        config: {meta: {confidentialite: Confidentiel, criticite: Critique}}
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["Secret", "Confidentiel"]
+
+  - name: silver_valeur_diffusee
+    description: "DP8 · Journal des valeurs envoyées aux clients dans R1 et R2 (ajout seul). Base de R4 (IND-07)."
+    columns:
+      - name: id_envoi
+        description: "Identifiant de la ligne d'envoi (log_id)."
+        config: {meta: {confidentialite: Confidentiel, criticite: Critique}}
+        data_tests: [not_null, unique]
+      - name: date_envoi
+        description: "Date de l'envoi."
+        config: {meta: {confidentialite: Confidentiel, criticite: Critique}}
+        data_tests: [not_null]
+      - name: client_id
+        description: "Client destinataire."
+        config: {meta: {confidentialite: Confidentiel, criticite: Critique}}
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('silver_client')
+                field: client_id
+      - name: rapport_id
+        description: "Rapport dans lequel la valeur a été envoyée (R1 ou R2)."
+        config: {meta: {confidentialite: Confidentiel, criticite: Non critique}}
+      - name: etablissement_id
+        description: "LEI de la banque."
+        config: {meta: {confidentialite: Public, criticite: Critique}}
+        data_tests: [not_null]
+      - name: indicateur
+        description: "Indicateur envoyé (ead, rwa, rwa_density, default_ratio, coverage_ratio)."
+        config: {meta: {confidentialite: Public, criticite: Critique}}
+        data_tests: [not_null]
+      - name: date_reference
+        description: "Date d'arrêté du chiffre envoyé."
+        config: {meta: {confidentialite: Public, criticite: Critique}}
+        data_tests: [not_null]
+      - name: approche
+        description: "Approche (SA, IRB ou total)."
+        config: {meta: {confidentialite: Public, criticite: Critique}}
+      - name: valeur_envoyee
+        description: "Valeur envoyée : millions d'euros ou ratio entre 0 et 1. Un vide reste vide, jamais zéro."
+        config: {meta: {confidentialite: Confidentiel, criticite: Critique}}
+      - name: motif_revision
+        description: "Motif de la rectification ; vide pour un premier envoi."
+        config: {meta: {confidentialite: Confidentiel, criticite: Non critique}}
+
+  - name: silver_client
+    description: "Clients destinataires des envois (identifiant et nom, comme dans le modèle physique)."
+    columns:
+      - name: client_id
+        description: "Identifiant du client (ex. CL001)."
+        config: {meta: {confidentialite: Confidentiel, criticite: Critique}}
+        data_tests: [not_null, unique]
+      - name: nom
+        description: "Raison sociale du client."
+        config: {meta: {confidentialite: Confidentiel, criticite: Non critique}}

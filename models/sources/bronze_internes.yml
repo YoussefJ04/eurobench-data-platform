@@ -12,8 +12,14 @@ sources:
     tables:
       - name: analysts
         description: "Analystes d'EuroBench et leur pôle (24 lignes). Données personnelles (sprint 3)."
+        columns:
+          - name: analyst_id
+            data_tests: [not_null, unique]
       - name: analyst_opinions
         description: "Revues trimestrielles : note interne, dates de décision et de publication, perspective, commentaire. Première livraison (952 lignes)."
+        columns:
+          - name: opinion_id
+            data_tests: [not_null, unique]
       - name: analyst_opinions_livraison_2
         description: "Seconde livraison des revues (951 lignes), pour éprouver le snapshot (annexe A2)."
       - name: watchlist
@@ -24,5 +30,11 @@ sources:
         description: "Référentiel des motifs de surveillance W1 à W6 (6 lignes)."
       - name: client_subscriptions
         description: "Clients abonnés : offre, périmètre, prix, contact (40 lignes)."
+        columns:
+          - name: client_id
+            data_tests: [not_null, unique]
       - name: published_values_log
         description: "Journal des valeurs envoyées aux clients dans R1 et R2, en ajout seul (97 076 lignes). Base de R4."
+        columns:
+          - name: log_id
+            data_tests: [not_null, unique]
