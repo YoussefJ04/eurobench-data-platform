@@ -1,0 +1,21 @@
+# Profil de la chaîne d'intégration continue (GitHub Actions).
+# Aucun secret ici : l'hôte, le chemin HTTP et le jeton sont lus dans les secrets du dépôt.
+eurobench:
+  target: ci
+  outputs:
+    ci:
+      type: databricks
+      host: "{{ env_var('DATABRICKS_HOST') }}"
+      http_path: "{{ env_var('DATABRICKS_HTTP_PATH') }}"
+      token: "{{ env_var('DATABRICKS_TOKEN') }}"
+      catalog: eurobench
+      schema: ci
+      threads: 4
+    prod:
+      type: databricks
+      host: "{{ env_var('DATABRICKS_HOST') }}"
+      http_path: "{{ env_var('DATABRICKS_HTTP_PATH') }}"
+      token: "{{ env_var('DATABRICKS_TOKEN') }}"
+      catalog: eurobench
+      schema: prod
+      threads: 4

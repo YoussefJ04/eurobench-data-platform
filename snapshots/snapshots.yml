@@ -1,0 +1,17 @@
+version: 2
+
+snapshots:
+  - name: silver_snp_note_interne
+    description: "DP5 · Historique technique des notes (SCD2), rejoué sur les deux livraisons. Une version par état détecté, datée de sa détection."
+    columns:
+      - name: dbt_scd_id
+        data_tests: [not_null, unique]
+      - name: note_id
+        data_tests: [not_null]
+  - name: silver_snp_surveillance
+    description: "DP6 · Historique technique de la surveillance renforcée (SCD2). Secret."
+    columns:
+      - name: dbt_scd_id
+        data_tests: [not_null, unique]
+      - name: surveillance_id
+        data_tests: [not_null]
