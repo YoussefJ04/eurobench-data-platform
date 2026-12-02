@@ -1,3 +1,8 @@
+{{ config(
+    grants = {'select': ['analystes', 'data_steward']},
+    pre_hook = "{{ securite_retirer() }}",
+    post_hook = "{{ securite_appliquer(masques={'courriel': 'm_contact', 'telephone': 'm_contact', 'date_embauche': 'm_date_sensible'}) }}"
+) }}
 -- DP5 · Analystes d'EuroBench (source : analysts.csv)
 -- Typage explicite ; un vide n'est jamais une valeur (nullif).
 select

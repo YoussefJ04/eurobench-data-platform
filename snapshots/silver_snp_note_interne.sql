@@ -14,7 +14,8 @@
     strategy = 'check',
     check_cols = ['etablissement_id', 'analyste_id', 'date_revue', 'publication_date',
                   'note_interne', 'perspective', 'texte_avis'],
-    hard_deletes = 'invalidate'
+    hard_deletes = 'invalidate',
+    grants = {'select': ['analystes', 'data_steward']}
 ) }}
 select
     trim(opinion_id)                                          as note_id,

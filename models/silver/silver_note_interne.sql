@@ -1,3 +1,9 @@
+{{ config(
+    grants = {'select': ['analystes', 'abonnes_premium', 'data_steward', 'data_engineer']},
+    pre_hook = "{{ securite_retirer() }}",
+    post_hook = "{{ securite_appliquer(filtre='rf_note', colonnes_filtre=['publication_date'],
+                   masques={'note_interne': 'm_note', 'perspective': 'm_note', 'texte_avis': 'm_avis', 'analyste_id': 'm_avis'}) }}"
+) }}
 -- DP5 · Notes internes avec leur historique métier (IND-08, R5)
 -- Une note vaut du jour de sa décision (inclus) jusqu'à la décision suivante pour la même banque (exclu).
 -- niveau_courant : Secret tant que la note n'est pas publiée, Confidentiel ensuite (sprint 3).

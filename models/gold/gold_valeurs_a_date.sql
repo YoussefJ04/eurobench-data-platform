@@ -1,3 +1,4 @@
+{{ config(grants = {'select': ['relation_clients', 'analystes']}) }}
 -- DP8 · R4 « Ce que nous avons publié, et quand » (IND-07)
 -- Une ligne par banque × indicateur × approche × date d'arrêté × date d'envoi :
 --   valeur_connue   = valeur envoyée ce jour-là (ce qu'EuroBench détenait et diffusait à cette date) ;

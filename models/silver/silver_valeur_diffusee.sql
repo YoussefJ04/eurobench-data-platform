@@ -1,3 +1,8 @@
+{{ config(
+    grants = {'select': ['relation_clients', 'analystes', 'data_steward', 'data_engineer']},
+    pre_hook = "{{ securite_retirer() }}",
+    post_hook = "{{ securite_appliquer(masques={'client_id': 'm_client'}) }}"
+) }}
 -- DP8 · Journal des valeurs envoyées aux clients (source : published_values_log.csv, ajout seul)
 -- Une rectification est une nouvelle ligne avec un motif ; aucune ligne n'est modifiée.
 select
