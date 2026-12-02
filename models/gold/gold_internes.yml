@@ -1,0 +1,46 @@
+version: 2
+
+models:
+  - name: gold_valeurs_a_date
+    description: "DP8 · R4 · Valeur connue à chaque date d'envoi et valeur actuelle, par banque, indicateur, approche et date d'arrêté (IND-07). Confidentiel."
+    columns:
+      - name: valeur_a_date_id
+        description: "Clé technique : empreinte de banque, indicateur, approche, date d'arrêté et date d'envoi."
+        config: {meta: {confidentialite: Confidentiel, criticite: Critique}}
+        data_tests: [not_null, unique]
+      - name: etablissement_id
+        description: "LEI de la banque."
+        config: {meta: {confidentialite: Public, criticite: Critique}}
+        data_tests: [not_null]
+      - name: indicateur
+        description: "ead, rwa (millions d'euros), rwa_density, default_ratio, coverage_ratio (ratios entre 0 et 1)."
+        config: {meta: {confidentialite: Public, criticite: Critique}}
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["ead", "rwa", "rwa_density", "default_ratio", "coverage_ratio"]
+      - name: approche
+        description: "SA (approche standard) ou IRB (notations internes)."
+        config: {meta: {confidentialite: Public, criticite: Critique}}
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["SA", "IRB"]
+      - name: date_arrete
+        description: "Date d'arrêté EBA du chiffre."
+        config: {meta: {confidentialite: Public, criticite: Critique}}
+        data_tests: [not_null]
+      - name: date_envoi
+        description: "Date de l'envoi : à partir de ce jour, EuroBench connaissait et diffusait valeur_connue."
+        config: {meta: {confidentialite: Confidentiel, criticite: Critique}}
+        data_tests: [not_null]
+      - name: valeur_connue
+        description: "Valeur envoyée ce jour-là."
+        config: {meta: {confidentialite: Confidentiel, criticite: Critique}}
+      - name: valeur_actuelle
+        description: "Valeur du dernier envoi (valeur révisée)."
+        config: {meta: {confidentialite: Confidentiel, criticite: Critique}}
+      - name: motif
+        description: "Motif de rectification de cet envoi ; vide pour un envoi normal."
+        config: {meta: {confidentialite: Confidentiel, criticite: Non critique}}
