@@ -7,5 +7,7 @@ logs/
 __pycache__/
 # secrets : jamais dans le dépôt
 profiles.yml
+!ci/profiles.yml
 .env
 *.token
+.user.yml

@@ -1,0 +1,59 @@
+# Chaîne d'intégration continue EuroBench (tâches 8.1, 8.3, 8.4)
+# - À chaque demande de fusion vers main : dbt build (modèles, snapshots, tests de qualité et d'accès)
+#   sur l'environnement d'intégration (schémas ci_silver, ci_gold, ci_snapshots). La fusion est bloquée si rouge.
+# - À la pose d'une étiquette sprint-* : mêmes commandes sur la production (schémas silver, gold, snapshots).
+# Les identifiants sont des secrets du dépôt (Settings > Secrets and variables > Actions), jamais dans le code.
+name: dbt
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    tags: ["sprint-*"]
+  workflow_dispatch:
+
+concurrency:
+  group: dbt-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  dbt-build:
+    name: dbt build
+    runs-on: ubuntu-latest
+    env:
+      DBT_PROFILES_DIR: ./ci
+      DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+      DATABRICKS_HTTP_PATH: ${{ secrets.DATABRICKS_HTTP_PATH }}
+      DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Installer dbt
+        run: pip install "dbt-core~=1.12.0" dbt-databricks
+
+      - name: Choisir la cible
+        run: |
+          if [[ "${GITHUB_REF}" == refs/tags/sprint-* ]]; then
+            echo "DBT_TARGET=prod" >> "$GITHUB_ENV"
+          else
+            echo "DBT_TARGET=ci" >> "$GITHUB_ENV"
+          fi
+
+      - name: Vérifier la connexion
+        run: dbt debug --target "$DBT_TARGET"
+
+      - name: Construire et tester
+        run: dbt build --target "$DBT_TARGET"
+
+      - name: Conserver la trace de l'exécution
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dbt-trace-${{ env.DBT_TARGET }}-${{ github.run_number }}
+          path: |
+            target/run_results.json
+            logs/dbt.log
