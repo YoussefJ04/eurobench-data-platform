@@ -12,6 +12,12 @@ snapshot-paths: ["snapshots"]
 
 clean-targets: ["target", "dbt_packages"]
 
+# Sécurité (sprint 3 appliqué) : fonctions créées avant, droits d'entrée accordés après chaque exécution
+on-run-start:
+  - "{{ securite_creer_fonctions() }}"
+on-run-end:
+  - "{{ securite_accorder_usages() }}"
+
 models:
   eurobench:
     silver:

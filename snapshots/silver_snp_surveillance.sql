@@ -10,7 +10,8 @@
     unique_key = 'surveillance_id',
     strategy = 'check',
     check_cols = ['etablissement_id', 'motif_code', 'date_entree', 'date_sortie', 'decide_par', 'commentaire'],
-    hard_deletes = 'invalidate'
+    hard_deletes = 'invalidate',
+    grants = {'select': ['comite']}
 ) }}
 select
     trim(watchlist_id)                                    as surveillance_id,
