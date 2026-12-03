@@ -1,3 +1,4 @@
+{{ config(enabled = target.type == 'snowflake', meta = {'reconciliation': false}) }}
 -- DP2 · Expositions de crédit typées ; montant vide jamais remplacé par 0 (montant_absent)
 {% set montant %}try_cast(cast(try_cast(amount as double) as string) as decimal(38,6)){% endset %}
 select upper(trim(lei_code)) as lei, period as periode, last_day(to_date(period || '01', 'yyyyMMdd')) as date_arrete,

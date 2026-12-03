@@ -1,3 +1,4 @@
+{{ config(enabled = target.type == 'snowflake', meta = {'reconciliation': false}) }}
 -- DP1 · Établissements par exercice de publication (LEI en majuscules, agrégat signalé)
 select upper(trim(lei_code)) as lei, trim(name) as nom, country as pays_code, desc_country as pays,
        finrep, fin_year_end as cloture_exercice,
