@@ -1,0 +1,13 @@
+version: 2
+
+models:
+  - name: gold_valeurs_a_date_snowpark
+    description: "Sprint 5 · tâche 3.1 · même table que gold_valeurs_a_date, calculée en Python (Snowpark). Snowflake seulement."
+    config:
+      enabled: "{{ target.type == 'snowflake' }}"
+      meta: {reconciliation: false}  # n'existe que sur Snowflake
+      grants:
+        select: ['relation_clients', 'analystes']
+    columns:
+      - name: valeur_a_date_id
+        data_tests: [not_null, unique]
