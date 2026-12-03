@@ -10,4 +10,4 @@ left join {{ ref('gold_valeurs_a_date') }} g
   and g.date_arrete = s.date_reference
   and g.date_envoi = s.date_envoi
 where g.valeur_a_date_id is null
-   or not (g.valeur_connue <=> s.valeur_envoyee)
+   or not {{ egal_null('g.valeur_connue', 's.valeur_envoyee') }}

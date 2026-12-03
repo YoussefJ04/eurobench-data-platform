@@ -14,5 +14,5 @@ join {{ ref('silver_valeur_diffusee') }} s
   and coalesce(s.approche, '') = coalesce(c.approche, '')
   and s.date_reference = c.date_arrete
   and s.date_envoi < c.date_correction
-  and not (s.valeur_envoyee <=> c.valeur_corrigee)
+  and not {{ egal_null('s.valeur_envoyee', 'c.valeur_corrigee') }}
 order by c.etablissement_id, c.indicateur, s.date_envoi, s.client_id

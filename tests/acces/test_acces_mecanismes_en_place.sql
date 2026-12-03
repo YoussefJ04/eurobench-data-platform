@@ -1,6 +1,6 @@
 -- Test d'accès · les filtres et masques sont réellement posés sur les tables de l'environnement construit.
 -- Échoue si un mécanisme attendu manque (par exemple après une reconstruction). Sévérité : bloquante.
-{{ config(severity = 'error') }}
+{{ config(severity = 'error', enabled = target.type == 'databricks') }}  {# version Snowflake : test_acces_mecanismes_en_place_snowflake #}
 with attendus as (
     select * from values
         ('silver_note_interne',    'note_interne',  'masque'),

@@ -12,5 +12,5 @@ select
 from {{ ref('gold_valeurs_a_date') }}
 where etablissement_id = '{{ var("lei") }}'
   and indicateur = '{{ var("indicateur", "default_ratio") }}'
-  and date_envoi <= date'{{ var("date_demandee") }}'
+  and date_envoi <= date '{{ var("date_demandee") }}'
 qualify row_number() over (partition by indicateur, approche, date_arrete order by date_envoi desc) = 1

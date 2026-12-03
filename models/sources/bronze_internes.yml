@@ -1,5 +1,6 @@
 version: 2
 
+# Sprint 5 : la même déclaration sert Databricks et Snowflake (base et noms de tables choisis selon la cible).
 # Tables Bronze des fichiers internes (tâche 4.1), chargées en texte depuis
 # /Volumes/eurobench/bronze/brut/internes/ (annexe A3).
 # Colonnes techniques ajoutées : fichier_source, charge_le ; _rescued_data est ajoutée par Databricks.
@@ -7,7 +8,7 @@ version: 2
 
 sources:
   - name: bronze
-    database: eurobench
+    database: "{{ target.database }}"  # eurobench (catalogue Databricks) ou EBA (base Snowflake)
     schema: bronze
     tables:
       - name: analysts
@@ -21,10 +22,12 @@ sources:
           - name: opinion_id
             data_tests: [not_null, unique]
       - name: analyst_opinions_livraison_2
+        identifier: "{{ 'analyst_opinions_livraison2' if target.type == 'snowflake' else 'analyst_opinions_livraison_2' }}"
         description: "Seconde livraison des revues (951 lignes), pour éprouver le snapshot (annexe A2)."
       - name: watchlist
         description: "Épisodes de surveillance renforcée. Première livraison (19 lignes). Donnée Secrète."
       - name: watchlist_livraison_2
+        identifier: "{{ 'watchlist_livraison2' if target.type == 'snowflake' else 'watchlist_livraison_2' }}"
         description: "Seconde livraison de la watchlist (18 lignes)."
       - name: watchlist_motifs
         description: "Référentiel des motifs de surveillance W1 à W6 (6 lignes)."
