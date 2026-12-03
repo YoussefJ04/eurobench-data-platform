@@ -1,0 +1,10 @@
+14:52:20  Running with dbt=1.12.7
+14:52:24  Registered adapter: databricks=1.13.1
+14:52:26  Found 5 models, 2 snapshots, 5 analyses, 61 data tests, 2 operations, 12 sources, 831 macros
+EMPREINTE;gold_valeurs_a_date;5460;11759411418583;approche,date_arrete,date_envoi,etablissement_id,indicateur,motif,valeur_a_date_id,valeur_actuelle,valeur_connue
+EMPREINTE;silver_analyste;24;48435860767;analyste_id,courriel,date_embauche,equipe,niveau,nom,prenom,telephone
+EMPREINTE;silver_client;40;84061516481;client_id,nom
+EMPREINTE;silver_note_interne;952;1997441270677;analyste_id,date_revue,etablissement_id,niveau_courant,note_id,note_interne,perspective,publication_date,texte_avis,valide_au,valide_du
+EMPREINTE;silver_valeur_diffusee;97076;208951776380921;approche,client_id,date_envoi,date_reference,etablissement_id,id_envoi,indicateur,motif_revision,rapport_id,valeur_envoyee
+EMPREINTE;silver_snp_note_interne;952;2075413868002;analyste_id,date_revue,etablissement_id,note_id,note_interne,perspective,publication_date,texte_avis
+EMPREINTE;silver_snp_surveillance;19;39615620933;commentaire,date_entree,date_sortie,decide_par,etablissement_id,motif_code,surveillance_id

@@ -20,6 +20,8 @@ on-run-end:
 
 models:
   eurobench:
+    # Tâche 5.1 : étiquettes de classification sur chaque colonne classée (macros/etiquettes.sql)
+    +post-hook: "{{ etiqueter_colonnes() }}"
     silver:
       +schema: silver
       +materialized: table
