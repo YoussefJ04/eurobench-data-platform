@@ -7,7 +7,8 @@
 -- Typage explicite ; un vide n'est jamais une valeur (nullif).
 select
     trim(analyst_id)                                   as analyste_id,
-    nullif(trim(nom), '')                              as nom,
+    -- ÉCART VOLONTAIRE (tâche 4.3, ne pas fusionner) : nom en majuscules sur Snowflake seulement
+    {% if target.type == 'snowflake' %}upper(nullif(trim(nom), '')){% else %}nullif(trim(nom), ''){% endif %} as nom,
     nullif(trim(prenom), '')                           as prenom,
     nullif(trim(courriel), '')                         as courriel,
     nullif(trim(telephone), '')                        as telephone,
