@@ -69,3 +69,15 @@ Secrets du dépôt : `DATABRICKS_HOST`, `DATABRICKS_HTTP_PATH`, `DATABRICKS_TOKE
 
 ### 6. Différences entre plateformes
 Toutes passent par des macros (`macros/multiplateforme.sql`) : `<=>` / `EQUAL_NULL`, `date_sub` / `dateadd`, `conv` / `to_number`, catalogue / base, filtre de ligne et masque / row access policy et masking policy, groupes / rôles. Les modèles, snapshots et tests sont identiques.
+
+### 7. Contre-épreuve (tâche 8.4) : reconstruire Snowflake à partir du seul dépôt
+Dans un compte Snowflake vide, avec les seuls fichiers du kit :
+```
+pip install openpyxl
+python scripts/snowflake/contre_epreuve_bronze.py --compte <ORG-COMPTE> --utilisateur <UTILISATEUR> --cle <clé .p8> --internes <dossier CSV internes> --eba <dossier fichiers EBA>
+dbt build --target contre_epreuve
+dbt run-operation empreintes --target contre_epreuve > empreintes_contre_epreuve.txt
+dbt run-operation empreintes --target snowflake > empreintes_snowflake.txt
+python scripts/reconciliation/comparer.py empreintes_snowflake.txt empreintes_contre_epreuve.txt
+```
+Le script charge les 12 tables Bronze lues par dbt et contrôle leurs comptages ; la comparaison doit donner 0 écart.
