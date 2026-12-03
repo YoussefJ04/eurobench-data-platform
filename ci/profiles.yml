@@ -19,3 +19,14 @@ eurobench:
       catalog: eurobench
       schema: prod
       threads: 4
+    # Sprint 5 · Snowflake (compte du projet). Connexion par clé : la clé privée est un secret du dépôt.
+    snowflake_ci:
+      type: snowflake
+      account: "{{ env_var('SNOWFLAKE_ACCOUNT') }}"
+      user: "{{ env_var('SNOWFLAKE_USER') }}"
+      private_key: "{{ env_var('SNOWFLAKE_PRIVATE_KEY') }}"
+      role: ACCOUNTADMIN
+      database: EBA
+      warehouse: COMPUTE_WH
+      schema: ci
+      threads: 4

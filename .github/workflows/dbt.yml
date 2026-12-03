@@ -2,6 +2,8 @@
 # - À chaque demande de fusion vers main : dbt build (modèles, snapshots, tests de qualité et d'accès)
 #   sur l'environnement d'intégration (schémas ci_silver, ci_gold, ci_snapshots). La fusion est bloquée si rouge.
 # - À la pose d'une étiquette sprint-* : mêmes commandes sur la production (schémas silver, gold, snapshots).
+# - Sprint 5 : à chaque demande de fusion, même construction sur Snowflake (schémas CI_*), puis réconciliation
+#   Databricks ↔ Snowflake table par table (tâche 4.2) : un écart bloque la fusion.
 # Les identifiants sont des secrets du dépôt (Settings > Secrets and variables > Actions), jamais dans le code.
 name: dbt
 
@@ -33,7 +35,7 @@ jobs:
           python-version: "3.11"
 
       - name: Installer dbt
-        run: pip install "dbt-core~=1.12.0" dbt-databricks
+        run: pip install "dbt-core~=1.12.0" dbt-databricks dbt-snowflake
 
       - name: Choisir la cible
         run: |
@@ -57,3 +59,75 @@ jobs:
           path: |
             target/run_results.json
             logs/dbt.log
+
+      - name: Empreintes Databricks
+        if: env.DBT_TARGET == 'ci'
+        run: dbt run-operation empreintes --target ci > empreintes_databricks.txt
+
+      - name: Garder les empreintes Databricks
+        if: env.DBT_TARGET == 'ci'
+        uses: actions/upload-artifact@v4
+        with:
+          name: empreintes-databricks
+          path: empreintes_databricks.txt
+
+  # Sprint 5 · même projet sur Snowflake (demandes de fusion seulement : la production Snowflake reste celle d'Amine)
+  dbt-build-snowflake:
+    name: dbt build Snowflake
+    if: github.event_name != 'push'
+    runs-on: ubuntu-latest
+    env:
+      DBT_PROFILES_DIR: ./ci
+      SNOWFLAKE_ACCOUNT: ${{ secrets.SNOWFLAKE_ACCOUNT }}
+      SNOWFLAKE_USER: ${{ secrets.SNOWFLAKE_USER }}
+      SNOWFLAKE_PRIVATE_KEY: ${{ secrets.SNOWFLAKE_PRIVATE_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Installer dbt
+        run: pip install "dbt-core~=1.12.0" dbt-snowflake
+      - name: Vérifier la connexion
+        run: dbt debug --target snowflake_ci
+      - name: Construire et tester
+        run: dbt build --target snowflake_ci
+      - name: Empreintes Snowflake
+        run: dbt run-operation empreintes --target snowflake_ci > empreintes_snowflake.txt
+      - name: Garder les empreintes Snowflake
+        uses: actions/upload-artifact@v4
+        with:
+          name: empreintes-snowflake
+          path: empreintes_snowflake.txt
+      - name: Conserver la trace de l'exécution
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dbt-trace-snowflake-${{ github.run_number }}
+          path: |
+            target/run_results.json
+            logs/dbt.log
+
+  # Sprint 5 · tâche 4.2 · réconciliation : les deux plateformes doivent contenir exactement les mêmes données
+  reconciliation:
+    name: Réconciliation Databricks ↔ Snowflake
+    if: github.event_name != 'push'
+    needs: [dbt-build, dbt-build-snowflake]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: empreintes-databricks
+      - uses: actions/download-artifact@v4
+        with:
+          name: empreintes-snowflake
+      - name: Comparer
+        shell: bash  # bash de GitHub = pipefail : un écart rend l'étape rouge malgré tee
+        run: python scripts/reconciliation/comparer.py empreintes_databricks.txt empreintes_snowflake.txt | tee reconciliation.txt
+      - name: Garder le rapport
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reconciliation-${{ github.run_number }}
+          path: reconciliation.txt

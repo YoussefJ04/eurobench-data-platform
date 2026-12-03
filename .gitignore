@@ -11,3 +11,4 @@ profiles.yml
 .env
 *.token
 .user.yml
+empreintes_*.txt
