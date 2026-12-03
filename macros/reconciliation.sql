@@ -13,7 +13,9 @@
 
 {% macro empreintes() %}
 {% if execute %}
-  {% for n in graph.nodes.values() if n.resource_type in ['model', 'snapshot'] and n.package_name == 'eurobench' %}
+  {# Une table propre à une plateforme (meta reconciliation: false, ex. le portage Snowpark) n'est pas comparée. #}
+  {% for n in graph.nodes.values() if n.resource_type in ['model', 'snapshot'] and n.package_name == 'eurobench'
+                                     and n.config.meta.get('reconciliation', true) %}
     {% set rel = adapter.get_relation(database=n.database, schema=n.schema, identifier=n.alias) %}
     {% if rel %}
       {% set colonnes = [] %}
