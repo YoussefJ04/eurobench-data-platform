@@ -1,0 +1,18 @@
+version: 2
+
+# Tables Bronze des fichiers EBA (DP1 à DP3), chargées en texte (annexe A3).
+# Snowflake : base EBA, schéma BRONZE. Colonnes techniques : fichier_source (nom du fichier), charge_le (horodatage).
+# Cette déclaration vise la cible Snowflake ; la déclaration Databricks sera ajoutée par Youssef (même noms de tables).
+sources:
+  - name: bronze_eba
+    database: EBA
+    schema: BRONZE
+    tables:
+      - name: institutions_2024
+        description: "Liste des établissements, publication du 29/11/2024 (124 lignes)."
+      - name: institutions_2025
+        description: "Liste des établissements, publication du 04/12/2025 (120 lignes, dont l'agrégat All other banks)."
+      - name: tr_cre_2024
+        description: "Expositions de crédit, publication 2024 (606 922 lignes)."
+      - name: tr_cre_2025
+        description: "Expositions de crédit, publication 2025 (648 951 lignes ; 1 637 montants absents)."
