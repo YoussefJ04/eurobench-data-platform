@@ -1,0 +1,11 @@
+# À ajouter dans ci/profiles.yml (sous outputs) ; aucun secret ici, tout vient des secrets du dépôt.
+    snowflake_ci:
+      type: snowflake
+      account: "{{ env_var('SNOWFLAKE_ACCOUNT') }}"
+      user: "{{ env_var('SNOWFLAKE_USER') }}"
+      password: "{{ env_var('SNOWFLAKE_PASSWORD') }}"
+      role: ACCOUNTADMIN
+      database: EBA
+      warehouse: COMPUTE_WH
+      schema: ci
+      threads: 4

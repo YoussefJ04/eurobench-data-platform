@@ -1,27 +1,19 @@
-{#
-  Sprint 5 · un seul projet dbt pour Databricks et Snowflake.
-  Chaque différence de plateforme passe par une macro « dispatch » : dbt choisit databricks__x ou snowflake__x
-  selon le type de la cible (--target dev / prod / snowflake). Les modèles, tests et snapshots ne changent pas.
-#}
+{# Macros multiplateforme (Databricks / Snowflake) pour que les mêmes modèles tournent sur les deux cibles.
+   Proposition d'Amine : à relire et à adopter par Youssef. #}
 
-{# Égalité qui considère deux vides comme égaux : <=> sur Databricks, EQUAL_NULL sur Snowflake. #}
-{% macro egal_null(a, b) %}{{ return(adapter.dispatch('egal_null', 'eurobench')(a, b)) }}{% endmacro %}
-{% macro databricks__egal_null(a, b) %}({{ a }} <=> {{ b }}){% endmacro %}
-{% macro snowflake__egal_null(a, b) %}equal_null({{ a }}, {{ b }}){% endmacro %}
+{% macro date_iso(colonne) %}{{ return(adapter.dispatch('date_iso', 'eurobench')(colonne)) }}{% endmacro %}
+{% macro databricks__date_iso(colonne) %}to_date(nullif(trim({{ colonne }}), ''), 'yyyy-MM-dd'){% endmacro %}
+{% macro snowflake__date_iso(colonne) %}try_to_date(nullif(trim({{ colonne }}), ''), 'YYYY-MM-DD'){% endmacro %}
+{% macro default__date_iso(colonne) %}cast(nullif(trim({{ colonne }}), '') as date){% endmacro %}
 
-{# Sécurité : points d'entrée communs, appelés par dbt_project.yml et par les modèles. #}
-{% macro securite_creer_fonctions() %}{{ return(adapter.dispatch('securite_creer_fonctions', 'eurobench')()) }}{% endmacro %}
-{% macro securite_retirer() %}{{ return(adapter.dispatch('securite_retirer', 'eurobench')()) }}{% endmacro %}
-{% macro securite_appliquer(filtre=none, colonnes_filtre=[], masques={}) %}{{ return(adapter.dispatch('securite_appliquer', 'eurobench')(filtre, colonnes_filtre, masques)) }}{% endmacro %}
-{% macro securite_accorder_usages() %}{{ return(adapter.dispatch('securite_accorder_usages', 'eurobench')()) }}{% endmacro %}
+{% macro decimal_texte(colonne, precision=38, echelle=12) %}{{ return(adapter.dispatch('decimal_texte', 'eurobench')(colonne, precision, echelle)) }}{% endmacro %}
+{% macro databricks__decimal_texte(colonne, precision, echelle) %}cast(nullif(trim({{ colonne }}), '') as decimal({{ precision }}, {{ echelle }})){% endmacro %}
+{% macro snowflake__decimal_texte(colonne, precision, echelle) %}try_to_decimal(nullif(trim({{ colonne }}), ''), {{ precision }}, {{ echelle }}){% endmacro %}
 
-{# Schéma des fonctions et règles de sécurité : eurobench.securite (Databricks) ou EBA.SECURITE_DBT (Snowflake,
-   à part du schéma SECURITE d'Amine pour ne rien écraser). #}
-{% macro sec() %}{{ return(adapter.dispatch('sec', 'eurobench')()) }}{% endmacro %}
-{% macro databricks__sec() %}eurobench.securite{% endmacro %}
-{% macro snowflake__sec() %}{{ target.database }}.securite_dbt{% endmacro %}
+{% macro texte(expression) %}{{ return(adapter.dispatch('texte', 'eurobench')(expression)) }}{% endmacro %}
+{% macro databricks__texte(expression) %}cast({{ expression }} as string){% endmacro %}
+{% macro snowflake__texte(expression) %}cast({{ expression }} as varchar){% endmacro %}
 
-{# Veille d'une date. #}
-{% macro veille(d) %}{{ return(adapter.dispatch('veille', 'eurobench')(d)) }}{% endmacro %}
-{% macro databricks__veille(d) %}date_sub({{ d }}, 1){% endmacro %}
-{% macro snowflake__veille(d) %}dateadd(day, -1, {{ d }}){% endmacro %}
+{# Utilisation, par exemple dans silver_valeur_diffusee :
+     {{ date_iso('sent_date') }} as date_envoi,  {{ decimal_texte('value_sent') }} as valeur_envoyee
+   Dans gold_valeurs_a_date : remplacer cast(x as string) par {{ texte('x') }} (sha2 existe sur les deux plateformes). #}
