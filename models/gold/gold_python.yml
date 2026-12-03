@@ -1,0 +1,13 @@
+version: 2
+
+models:
+  - name: gold_valeurs_a_date_pyspark
+    description: "Sprint 4 (5.3) et 5 (3.3) · même table que gold_valeurs_a_date, calculée en PySpark. Databricks seulement."
+    config:
+      enabled: "{{ target.type == 'databricks' }}"
+      meta: {reconciliation: false}  # n'existe que sur Databricks
+      grants:
+        select: ['relation_clients', 'analystes']
+    columns:
+      - name: valeur_a_date_id
+        data_tests: [not_null, unique]
