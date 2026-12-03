@@ -1,0 +1,9 @@
+14:52:51  Running with dbt=1.12.7
+14:52:54  Registered adapter: databricks=1.13.1
+14:52:56  Found 5 models, 2 snapshots, 5 analyses, 61 data tests, 2 operations, 12 sources, 831 macros
+EMPREINTE;R4_Q8_meleze_2026-03-02;1;1659208233;approche,connue_depuis,date_arrete,etablissement_id,indicateur,valeur_a_la_date_demandee,valeur_actuelle
+EMPREINTE;R4_Q8_meleze_2026-06-30;1;1714179341;approche,connue_depuis,date_arrete,etablissement_id,indicateur,valeur_a_la_date_demandee,valeur_actuelle
+EMPREINTE;R4_Q9_valeurs_corrigees;2926;6365517427340;approche,client_id,date_arrete,date_correction,date_envoi_erronee,etablissement_id,indicateur,motif,valeur_corrigee,valeur_erronee
+EMPREINTE;R5_note_a_date_2025-06-30;119;279188106374;decidee_le,ecart_publication,etablissement_id,note_en_vigueur,note_publiee,perspective,publiee_le
+EMPREINTE;R5_note_a_date_2025-12-01;119;270567213886;decidee_le,ecart_publication,etablissement_id,note_en_vigueur,note_publiee,perspective,publiee_le
+EMPREINTE;R5_note_a_date_2026-03-31;119;271560017539;decidee_le,ecart_publication,etablissement_id,note_en_vigueur,note_publiee,perspective,publiee_le

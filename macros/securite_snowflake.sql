@@ -63,6 +63,10 @@ CASE
   ] %}
   {% for q in requetes %}{% do run_query(q) %}{% endfor %}
 
+  {# Tâche 5.1 : étiquettes de classification (valeurs du sprint 3), posées par etiqueter_colonnes(). #}
+  {% do run_query("CREATE TAG IF NOT EXISTS " ~ s ~ ".confidentialite COMMENT = 'Classification sprint 3 : Public, Confidentiel, Sensible, Secret'") %}
+  {% do run_query("CREATE TAG IF NOT EXISTS " ~ s ~ ".criticite COMMENT = 'Criticité sprint 3 : Critique, Non critique'") %}
+
   {# Règles : créées une fois, puis corps mis à jour (une règle posée sur une table ne peut pas être remplacée). #}
   {% set regles = [
     ['ROW ACCESS POLICY', 'rf_note', '(publication_date DATE) RETURNS BOOLEAN', 'TRUE',
