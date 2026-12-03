@@ -14,3 +14,14 @@
 {% macro securite_retirer() %}{{ return(adapter.dispatch('securite_retirer', 'eurobench')()) }}{% endmacro %}
 {% macro securite_appliquer(filtre=none, colonnes_filtre=[], masques={}) %}{{ return(adapter.dispatch('securite_appliquer', 'eurobench')(filtre, colonnes_filtre, masques)) }}{% endmacro %}
 {% macro securite_accorder_usages() %}{{ return(adapter.dispatch('securite_accorder_usages', 'eurobench')()) }}{% endmacro %}
+
+{# Schéma des fonctions et règles de sécurité : eurobench.securite (Databricks) ou EBA.SECURITE_DBT (Snowflake,
+   à part du schéma SECURITE d'Amine pour ne rien écraser). #}
+{% macro sec() %}{{ return(adapter.dispatch('sec', 'eurobench')()) }}{% endmacro %}
+{% macro databricks__sec() %}eurobench.securite{% endmacro %}
+{% macro snowflake__sec() %}{{ target.database }}.securite_dbt{% endmacro %}
+
+{# Veille d'une date. #}
+{% macro veille(d) %}{{ return(adapter.dispatch('veille', 'eurobench')(d)) }}{% endmacro %}
+{% macro databricks__veille(d) %}date_sub({{ d }}, 1){% endmacro %}
+{% macro snowflake__veille(d) %}dateadd(day, -1, {{ d }}){% endmacro %}
