@@ -19,3 +19,15 @@ eurobench:
       catalog: eurobench
       schema: prod
       threads: 4
+
+    # Sprint 5 · Snowflake (compte d'Amine). Connexion par clé : la clé privée reste sur le poste, jamais dans le dépôt.
+    snowflake:
+      type: snowflake
+      account: ODRGREZ-HZ86214
+      user: <identifiant Snowflake>
+      private_key_path: "<chemin de la clé privée .p8>"
+      role: ACCOUNTADMIN
+      database: EBA
+      warehouse: COMPUTE_WH
+      schema: dev
+      threads: 4

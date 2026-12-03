@@ -1,6 +1,6 @@
 -- Test d'accès · DP6 · la surveillance renforcée est Secrète : seul le comité a le droit de lecture.
 -- Échoue si un autre groupe a SELECT, ou si le comité ne l'a pas. Sévérité : bloquante.
-{{ config(severity = 'error') }}
+{{ config(severity = 'error', enabled = target.type == 'databricks') }}  {# version Snowflake : sprint 5, étape sécurité #}
 select grantee, privilege_type
 from eurobench.information_schema.table_privileges
 where table_schema = '{{ ref("silver_snp_surveillance").schema }}'

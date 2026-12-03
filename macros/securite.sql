@@ -8,7 +8,7 @@
   relation_clients, commercial, abonnes_premium.
 #}
 
-{% macro securite_creer_fonctions() %}
+{% macro databricks__securite_creer_fonctions() %}
 {% if execute %}
   {% set f = 'eurobench.securite.' %}
   {% set requetes = [
@@ -66,7 +66,7 @@ select 1
 
 
 {# Avant de reconstruire une table : retirer son filtre de ligne et ses masques (CREATE OR REPLACE sinon refusé). #}
-{% macro securite_retirer() %}
+{% macro databricks__securite_retirer() %}
 {% if execute %}
   {% set rel = adapter.get_relation(this.database, this.schema, this.identifier) %}
   {% if rel %}
@@ -83,7 +83,7 @@ select 1
 
 
 {# Après construction : poser le filtre de ligne et les masques. masques = {colonne: fonction}. #}
-{% macro securite_appliquer(filtre=none, colonnes_filtre=[], masques={}) %}
+{% macro databricks__securite_appliquer(filtre=none, colonnes_filtre=[], masques={}) %}
 {% if execute %}
   {% if filtre %}
     {% do run_query("ALTER TABLE " ~ this ~ " SET ROW FILTER eurobench.securite." ~ filtre ~ " ON (" ~ colonnes_filtre | join(', ') ~ ")") %}
@@ -97,7 +97,7 @@ select 1
 
 
 {# Fin d'exécution : chaque groupe peut entrer dans le catalogue et dans les schémas de l'environnement. #}
-{% macro securite_accorder_usages() %}
+{% macro databricks__securite_accorder_usages() %}
 {% if execute %}
   {% set groupes = ['analystes', 'comite', 'data_steward', 'data_engineer', 'relation_clients', 'commercial', 'abonnes_premium'] %}
   {% set existants = run_query("SELECT schema_name FROM eurobench.information_schema.schemata").columns[0].values() %}

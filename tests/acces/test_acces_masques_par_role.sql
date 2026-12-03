@@ -1,6 +1,6 @@
 -- Test d'accès · masques (matrice des droits C4 du sprint 3), rôle par rôle.
 -- Chaque ligne renvoyée est une règle violée. Sévérité : bloquante.
-{{ config(severity = 'error') }}
+{{ config(severity = 'error', enabled = target.type == 'databricks') }}  {# version Snowflake : sprint 5, étape sécurité #}
 select regle from (
     select 'analyste : coordonnées masquées' as regle,
            eurobench.securite.f_contact('recherche', 'a@b.example') <> '***' as viole
@@ -9,7 +9,7 @@ select regle from (
     union all select 'relation clients : coordonnées masquées',
            eurobench.securite.f_contact('relation_clients', 'a@b.example') <> '***'
     union all select 'analyste : date d embauche masquée',
-           eurobench.securite.f_date_sensible('recherche', date'2021-04-09') is not null
+           eurobench.securite.f_date_sensible('recherche', date '2021-04-09') is not null
     union all select 'data engineer : note masquée',
            eurobench.securite.f_note_masquee('data_engineer', 'BBB') <> '***'
     union all select 'analyste : note en clair',
@@ -23,6 +23,6 @@ select regle from (
     union all select 'relation clients : destinataire en clair',
            eurobench.securite.f_client('relation_clients', 'CL001') <> 'CL001'
     union all select 'rôle inconnu : aucune note visible, même publiée',
-           eurobench.securite.f_note_visible('autre', date'2000-01-01', current_date())
+           eurobench.securite.f_note_visible('autre', date '2000-01-01', current_date())
 )
 where viole
